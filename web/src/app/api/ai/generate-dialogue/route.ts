@@ -94,7 +94,7 @@ Yêu cầu trả về JSON hợp lệ theo đúng cấu trúc sau (không bọc 
 Tạo 6 đến 8 câu hội thoại và 4 đến 6 từ vựng nổi bật.`;
 
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
