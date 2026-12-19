@@ -4,7 +4,9 @@ import { DatabaseSync } from "node:sqlite";
 import { TOPIK1_SOCAP1_LESSONS } from "@/lib/topik1-curriculum";
 import { TOPIK1_FULL_VOCAB_BY_LESSON } from "@/lib/topik1-full-vocab";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const IS_VERCEL = process.env.VERCEL === "1";
+const BUNDLED_DB_PATH = path.join(process.cwd(), "data", "korea_speaking.db");
+const DATA_DIR = IS_VERCEL ? "/tmp" : path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "korea_speaking.db");
 
 let dbInstance: DatabaseSync | null = null;
@@ -14,6 +16,11 @@ export function getDb(): DatabaseSync {
 
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+
+  // On Vercel serverless, copy bundled read-only SQLite DB into writable /tmp on cold start
+  if (IS_VERCEL && !fs.existsSync(DB_PATH) && fs.existsSync(BUNDLED_DB_PATH)) {
+    fs.copyFileSync(BUNDLED_DB_PATH, DB_PATH);
   }
 
   const db = new DatabaseSync(DB_PATH);

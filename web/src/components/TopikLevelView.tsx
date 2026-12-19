@@ -623,7 +623,7 @@ export default function TopikLevelView({ onStartSpeaking }: Props) {
               </button>
             </div>
             <form onSubmit={handleSaveGrammar} className="space-y-3">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <DuoSelect
                   value={gLevel}
                   onChange={setGLevel}

@@ -369,7 +369,7 @@ export default function LearningPathView({
               const theme = COLOR_MAP[topic.color] || COLOR_MAP.green;
               const isSelected = topic.id === selectedTopicId;
               // Zig-zag offset like Duolingo path
-              const offsets = ["translate-x-0", "translate-x-8", "translate-x-0", "-translate-x-8"];
+              const offsets = ["translate-x-0", "translate-x-4 sm:translate-x-8", "translate-x-0", "-translate-x-4 sm:-translate-x-8"];
               const offsetClass = offsets[idx % offsets.length];
 
               return (

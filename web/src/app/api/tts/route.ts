@@ -3,7 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
 
-const CACHE_DIR = path.join(process.cwd(), "data", "tts-cache");
+const CACHE_DIR =
+  process.env.VERCEL === "1"
+    ? path.join("/tmp", "tts-cache")
+    : path.join(process.cwd(), "data", "tts-cache");
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);

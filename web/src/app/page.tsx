@@ -252,19 +252,19 @@ export default function HomePage() {
         </main>
 
       {/* Mobile Bottom Nav */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t-2 border-[#e5e5e5] bg-white px-2 py-2 md:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t-2 border-[#e5e5e5] bg-white/95 px-1.5 py-1.5 backdrop-blur md:hidden">
         {navItems.map((item) => {
           const isActive = activeTab === item.id;
           return (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`flex flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-black ${
-                isActive ? "text-[#1cb0f6]" : "text-[#777]"
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-black transition ${
+                isActive ? "bg-[#ddf4ff] text-[#1899d6]" : "text-[#777]"
               }`}
             >
               {item.icon}
-              <span>{item.label}</span>
+              <span className="truncate">{item.label}</span>
             </button>
           );
         })}

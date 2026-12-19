@@ -385,12 +385,12 @@ export default function LessonDetailView({
       </div>
 
       {/* 4 Lesson Tabs */}
-      <div className="flex flex-wrap gap-2 border-b-2 border-[#e5e5e5] pb-3">
+      <div className="grid grid-cols-2 gap-2 border-b-2 border-[#e5e5e5] pb-3 sm:flex sm:flex-wrap">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setActiveTab(t.id)}
-            className={`flex items-center gap-2 rounded-2xl border-2 px-4 py-2.5 text-sm font-black transition ${
+            className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-3 py-2.5 text-xs font-black transition sm:justify-start sm:px-4 sm:text-sm ${
               activeTab === t.id
                 ? t.activeCls
                 : "border-[#e5e5e5] bg-white text-[#777] hover:bg-[#f7f7f7]"

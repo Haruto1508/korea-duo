@@ -592,7 +592,7 @@ export default function SpeakingStudioModal({ dialogue, onClose, onStatsUpdated 
         </div>
 
         {/* Footer Navigation */}
-        <div className="flex items-center justify-between border-t-2 border-[#e5e5e5] bg-[#f7f7f7] px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#e5e5e5] bg-[#f7f7f7] px-4 py-3 sm:px-5 sm:py-4">
           <button
             onClick={() => goToLine(Math.max(0, currentIndex - 1))}
             disabled={currentIndex === 0}

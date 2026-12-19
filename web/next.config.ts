@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["node:sqlite"],
-  devIndicators: false,
+  outputFileTracingIncludes: {
+    "/api/**/*": ["./data/korea_speaking.db"],
+  },
 };
 
 export default nextConfig;
