@@ -406,8 +406,8 @@ export default function LearningPathView({
           </div>
         </div>
 
-        {/* Right: Active Topic Banner & Dialogues (Fixed/Sticky on Desktop) */}
-        <div className="no-scrollbar space-y-4 lg:sticky lg:top-20 lg:col-span-7 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1">
+        {/* Right: Active Topic Banner & Dialogues (Fixed/Sticky on Desktop, hidden on Mobile) */}
+        <div className="no-scrollbar hidden space-y-4 lg:sticky lg:top-20 lg:col-span-7 lg:block lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1">
           {activeTopic && (
             <>
               <div
