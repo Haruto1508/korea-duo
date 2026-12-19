@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #ffffff;
+    color: #3c3c3c;
+    font-family: var(--font-nunito), var(--font-noto-kr), system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* Duolingo-style tactile 3D buttons */
+.duo-btn-green {
+  background-color: #58cc02;
+  color: #ffffff;
+  border-bottom: 4px solid #46a302;
+  transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.15s ease;
+}
+.duo-btn-green:hover:not(:disabled) {
+  background-color: #61e002;
+}
+.duo-btn-green:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.duo-btn-blue {
+  background-color: #1cb0f6;
+  color: #ffffff;
+  border-bottom: 4px solid #1899d6;
+  transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.15s ease;
+}
+.duo-btn-blue:hover:not(:disabled) {
+  background-color: #2ec0ff;
+}
+.duo-btn-blue:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.duo-btn-purple {
+  background-color: #ce82ff;
+  color: #ffffff;
+  border-bottom: 4px solid #a55eea;
+  transition: transform 0.08s ease, border-bottom-width 0.08s ease;
+}
+.duo-btn-purple:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.duo-btn-red {
+  background-color: #ff4b4b;
+  color: #ffffff;
+  border-bottom: 4px solid #ea2b2b;
+  transition: transform 0.08s ease, border-bottom-width 0.08s ease;
+}
+.duo-btn-red:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.duo-btn-outline {
+  background-color: #ffffff;
+  color: #4b4b4b;
+  border: 2px solid #e5e5e5;
+  border-bottom: 4px solid #e5e5e5;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+.duo-btn-outline:hover:not(:disabled) {
+  background-color: #f7f7f7;
+}
+.duo-btn-outline:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.duo-card {
+  background-color: #ffffff;
+  border: 2px solid #e5e5e5;
+  border-bottom: 4px solid #e5e5e5;
+  border-radius: 1rem;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth Duolingo-style animations */
+@keyframes duoPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes duoSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes duoShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+.duo-pop {
+  animation: duoPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.duo-slide-up {
+  animation: duoSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.duo-shake {
+  animation: duoShake 0.36s ease-in-out;
+}
+
+/* 3D Flashcard Flip */
+.duo-flip-perspective {
+  perspective: 1000px;
+}
+
+.duo-flip-inner {
+  position: relative;
+  width: 100%;
+  min-height: 210px;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.duo-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.duo-flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.duo-flip-back {
+  transform: rotateY(180deg);
+}
