@@ -7,6 +7,12 @@ export const TOPIK_LEVELS = [
 
 export type TopikLevel = (typeof TOPIK_LEVELS)[number];
 
+export interface AuthUser {
+  id: number;
+  username: string;
+  display_name: string;
+}
+
 export interface UserStats {
   id: number;
   xp: number;

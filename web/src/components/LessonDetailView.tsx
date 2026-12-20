@@ -382,6 +382,31 @@ export default function LessonDetailView({
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
+
+        {/* Topic Progress Bar */}
+        {(() => {
+          const doneDialogues = dialogues.filter((d) => d.completed_count > 0).length;
+          const masteredVocabs = vocabularies.filter((v) => v.mastery_level >= 1).length;
+          const totalItems = dialogues.length + vocabularies.length;
+          const doneItems = doneDialogues + masteredVocabs;
+          const lessonPct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+          return (
+            <div className="mt-4 rounded-2xl bg-black/15 p-3">
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-white">
+                <span>
+                  Tiến độ bài học: {doneDialogues}/{dialogues.length} hội thoại • {masteredVocabs}/{vocabularies.length} từ vựng
+                </span>
+                <span>{lessonPct}%</span>
+              </div>
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/25">
+                <div
+                  className="h-full rounded-full bg-white transition-all duration-300"
+                  style={{ width: `${lessonPct}%` }}
+                />
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* 4 Lesson Tabs */}

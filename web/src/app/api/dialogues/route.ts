@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
 interface LineInput {
@@ -60,10 +61,28 @@ export async function PATCH(req: Request) {
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
   const db = getDb();
-  const existing = db.prepare("SELECT completed_count FROM dialogues WHERE id = ?").get(id) as
+  const user = await getCurrentUser();
+  const existing = db.prepare("SELECT * FROM dialogues WHERE id = ?").get(id) as
     | { completed_count: number }
     | undefined;
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  if (user) {
+    const userProg = db
+      .prepare("SELECT completed_count FROM user_dialogue_progress WHERE user_id = ? AND dialogue_id = ?")
+      .get(user.id, id) as { completed_count: number } | undefined;
+    const currentCount = userProg?.completed_count ?? 0;
+    const nextCount = body.action === "toggle" ? (currentCount > 0 ? 0 : 1) : currentCount + 1;
+
+    db.prepare(
+      `INSERT INTO user_dialogue_progress (user_id, dialogue_id, completed_count, updated_at)
+       VALUES (?, ?, ?, datetime('now'))
+       ON CONFLICT(user_id, dialogue_id)
+       DO UPDATE SET completed_count = excluded.completed_count, updated_at = datetime('now')`
+    ).run(user.id, id, nextCount);
+
+    return NextResponse.json({ ...existing, completed_count: nextCount });
+  }
 
   if (body.action === "toggle") {
     const nextCount = existing.completed_count > 0 ? 0 : 1;

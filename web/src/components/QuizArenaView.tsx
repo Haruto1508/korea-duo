@@ -397,37 +397,6 @@ export default function QuizArenaView({
         </p>
 
         <div className="mt-6 flex justify-center gap-3">
-          <div>
-            <label className="mb-2 block text-xs font-extrabold uppercase text-[#777]">
-              {lockedTopic ? "Số câu / Số thẻ ôn tập" : "3. Chọn số câu / số thẻ"}
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {[
-                { value: "5", label: "5 câu" },
-                { value: "10", label: "10 câu (mặc định)" },
-                { value: "20", label: "20 câu" },
-                { value: "30", label: "30 câu" },
-                { value: "all", label: `Làm hết (${vocabs.length} từ)` },
-              ].map((opt) => {
-                const active = questionLimit === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setQuestionLimit(opt.value)}
-                    className={`rounded-2xl border-2 px-4 py-2 text-xs font-black transition ${
-                      active
-                        ? "border-[#58cc02] bg-[#d7ffb8] text-[#46a302]"
-                        : "border-[#e5e5e5] bg-white text-[#666] hover:bg-[#f7f7f7]"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           <button
             onClick={startQuiz}
             className="duo-btn-green flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-black"
@@ -445,7 +414,10 @@ export default function QuizArenaView({
     );
   }
 
-  const progress = Math.round(((qIndex + 1) / quizItems.length) * 100);
+  const answeredCount =
+    mode === "flashcard" ? qIndex : qIndex + (answerState !== "idle" ? 1 : 0);
+  const progress =
+    quizItems.length > 0 ? Math.round((answeredCount / quizItems.length) * 100) : 0;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -463,6 +435,9 @@ export default function QuizArenaView({
             style={{ width: `${progress}%` }}
           />
         </div>
+        <span className="text-xs font-black text-[#58cc02]">
+          {answeredCount}/{quizItems.length}
+        </span>
         <div className="flex items-center gap-1 font-black text-[#ff4b4b]">
           <Heart className="h-5 w-5 fill-current" />
           <span>{hearts}</span>

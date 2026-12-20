@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
 import { addXp, getDb } from "@/lib/db";
 import { evaluateKoreanPronunciation } from "@/lib/korean-eval";
 
@@ -94,9 +95,19 @@ Hãy nghe file ghi âm của học viên và trả về JSON (không bọc markd
   const stats = addXp(xpEarned);
 
   if (dialogueId && evaluation.score >= 70) {
-    db.prepare("UPDATE dialogues SET completed_count = completed_count + 1 WHERE id = ?").run(
-      dialogueId
-    );
+    const user = await getCurrentUser();
+    if (user) {
+      db.prepare(
+        `INSERT INTO user_dialogue_progress (user_id, dialogue_id, completed_count, updated_at)
+         VALUES (?, ?, 1, datetime('now'))
+         ON CONFLICT(user_id, dialogue_id)
+         DO UPDATE SET completed_count = completed_count + 1, updated_at = datetime('now')`
+      ).run(user.id, dialogueId);
+    } else {
+      db.prepare("UPDATE dialogues SET completed_count = completed_count + 1 WHERE id = ?").run(
+        dialogueId
+      );
+    }
   }
 
   return NextResponse.json({

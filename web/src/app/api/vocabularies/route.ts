@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
 export async function GET(req: Request) {
@@ -6,6 +7,7 @@ export async function GET(req: Request) {
   const topicId = searchParams.get("topicId");
   const level = searchParams.get("level");
   const db = getDb();
+  const user = await getCurrentUser();
 
   const conditions: string[] = [];
   const params: unknown[] = [];
@@ -20,15 +22,29 @@ export async function GET(req: Request) {
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
-  const rows = db
-    .prepare(
-      `SELECT v.*, t.title as topic_title, t.icon as topic_icon
-       FROM vocabularies v
-       LEFT JOIN topics t ON v.topic_id = t.id
-       ${whereClause}
-       ORDER BY v.id DESC`
-    )
-    .all(...params);
+  const rows = user
+    ? db
+        .prepare(
+          `SELECT v.*, t.title as topic_title, t.icon as topic_icon,
+            COALESCE(uvp.mastery_level, 0) as mastery_level,
+            COALESCE(uvp.correct_count, 0) as correct_count,
+            COALESCE(uvp.wrong_count, 0) as wrong_count
+           FROM vocabularies v
+           LEFT JOIN topics t ON v.topic_id = t.id
+           LEFT JOIN user_vocab_progress uvp ON uvp.vocab_id = v.id AND uvp.user_id = ?
+           ${whereClause}
+           ORDER BY v.id DESC`
+        )
+        .all(user.id, ...params)
+    : db
+        .prepare(
+          `SELECT v.*, t.title as topic_title, t.icon as topic_icon
+           FROM vocabularies v
+           LEFT JOIN topics t ON v.topic_id = t.id
+           ${whereClause}
+           ORDER BY v.id DESC`
+        )
+        .all(...params);
   return NextResponse.json(rows);
 }
 

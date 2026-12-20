@@ -5,11 +5,15 @@ import {
   BookMarked,
   Gamepad2,
   GraduationCap,
+  LogIn,
+  LogOut,
   Map,
   Settings,
   Sparkles,
+  User,
 } from "lucide-react";
 import AiChatView from "@/components/AiChatView";
+import AuthModal from "@/components/AuthModal";
 import { useFeedback } from "@/components/FeedbackProvider";
 import LearningPathView from "@/components/LearningPathView";
 import QuizArenaView from "@/components/QuizArenaView";
@@ -17,7 +21,7 @@ import SettingsModal from "@/components/SettingsModal";
 import SpeakingStudioModal from "@/components/SpeakingStudioModal";
 import TopikLevelView from "@/components/TopikLevelView";
 import VocabBankView from "@/components/VocabBankView";
-import { Dialogue, Topic } from "@/types/app";
+import { AuthUser, Dialogue, Topic } from "@/types/app";
 
 type TabId = "path" | "level" | "ai" | "vocab" | "quiz";
 
@@ -28,6 +32,8 @@ export default function HomePage() {
   const [loadingTopics, setLoadingTopics] = useState(true);
   const [activeDialogue, setActiveDialogue] = useState<Dialogue | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [quizTopicFilter, setQuizTopicFilter] = useState<string>("all");
 
   const loadTopics = useCallback(() => {
@@ -49,9 +55,24 @@ export default function HomePage() {
       .finally(() => setLoadingTopics(false));
   }, [notify]);
 
+  const loadUser = useCallback(() => {
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((data) => setUser(data?.user ?? null))
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
+    loadUser();
     loadTopics();
-  }, [loadTopics]);
+  }, [loadUser, loadTopics]);
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
+    loadTopics();
+    notify({ type: "info", title: "Đã đăng xuất" });
+  }
 
   const navItems: Array<{ id: TabId; label: string; icon: React.ReactNode; activeBg: string }> = [
     {
@@ -163,8 +184,33 @@ export default function HomePage() {
             })}
           </div>
 
-          {/* Right Settings */}
-          <div className="flex items-center gap-3">
+          {/* Right Account & Settings */}
+          <div className="flex items-center gap-2">
+            {user ? (
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#bce896] bg-[#d7ffb8]/70 px-3 py-1.5 text-xs font-black text-[#46a302]">
+                  <User className="h-3.5 w-3.5" />
+                  <span className="max-w-[100px] truncate">{user.display_name}</span>
+                </span>
+                <button
+                  onClick={handleLogout}
+                  className="rounded-xl border-2 border-[#e5e5e5] p-1.5 text-[#777] hover:bg-[#fff5f5] hover:text-[#ea2b2b]"
+                  title="Đăng xuất"
+                  aria-label="Đăng xuất"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setShowAuth(true)}
+                className="duo-btn-blue flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>Đăng nhập</span>
+              </button>
+            )}
+
             <button
               onClick={() => setShowSettings(true)}
               className="flex items-center gap-2 rounded-xl border-2 border-[#e5e5e5] px-3 py-1.5 text-xs font-extrabold text-[#4b4b4b] hover:bg-[#f7f7f7]"
@@ -179,7 +225,7 @@ export default function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="px-4 pt-20 sm:px-8 md:pl-72">
+      <main key={user?.id ?? "guest"} className="px-4 pt-20 sm:px-8 md:pl-72">
         <div className="mx-auto max-w-6xl py-4">
 
           {/* Views */}
@@ -286,6 +332,16 @@ export default function HomePage() {
         <SettingsModal
           onClose={() => setShowSettings(false)}
           onSaved={() => {}}
+        />
+      )}
+
+      {showAuth && (
+        <AuthModal
+          onClose={() => setShowAuth(false)}
+          onAuthenticated={(u) => {
+            setUser(u);
+            loadTopics();
+          }}
         />
       )}
     </div>

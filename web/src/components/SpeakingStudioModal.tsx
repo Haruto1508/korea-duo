@@ -23,6 +23,7 @@ interface Props {
 
 export default function SpeakingStudioModal({ dialogue, onClose, onStatsUpdated }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [practicedIndices, setPracticedIndices] = useState<number[]>([]);
   const [speechRate, setSpeechRate] = useState(0.95);
   const [showRomanization, setShowRomanization] = useState(true);
   const [roleplaySpeaker, setRoleplaySpeaker] = useState<string | null>(null);
@@ -90,7 +91,8 @@ export default function SpeakingStudioModal({ dialogue, onClose, onStatsUpdated 
 
   if (!currentLine) return null;
 
-  const progress = Math.round(((currentIndex + 1) / lines.length) * 100);
+  const progress =
+    lines.length > 0 ? Math.round((practicedIndices.length / lines.length) * 100) : 0;
 
   async function submitEvaluation(transcript: string, audioBlob?: Blob) {
     setIsEvaluating(true);
@@ -123,6 +125,7 @@ export default function SpeakingStudioModal({ dialogue, onClose, onStatsUpdated 
       });
       const data = await res.json();
       setEvaluation(data);
+      setPracticedIndices((prev) => (prev.includes(currentIndex) ? prev : [...prev, currentIndex]));
       onStatsUpdated();
     } catch {
       setSpeechError("Có lỗi khi chấm điểm phát âm. Hãy thử lại.");
@@ -256,6 +259,9 @@ export default function SpeakingStudioModal({ dialogue, onClose, onStatsUpdated 
   }
 
   function goToLine(idx: number) {
+    if (idx > currentIndex) {
+      setPracticedIndices((prev) => (prev.includes(currentIndex) ? prev : [...prev, currentIndex]));
+    }
     setCurrentIndex(idx);
     setEvaluation(null);
     setSpeechError("");
