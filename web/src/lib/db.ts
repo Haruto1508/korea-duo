@@ -2,6 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { TOPIK1_SOCAP1_LESSONS } from "@/lib/topik1-curriculum";
+import {
+  EXTRA_DIALOGUES_BY_TOPIC,
+  EXTRA_GRAMMARS_BY_TOPIC,
+  EXTRA_VOCAB_BY_TOPIC,
+} from "@/lib/topik1-enrichment";
 import { TOPIK1_FULL_VOCAB_BY_LESSON } from "@/lib/topik1-full-vocab";
 
 const IS_VERCEL = process.env.VERCEL === "1";
@@ -688,6 +693,82 @@ function seedIfEmpty(db: DatabaseSync) {
 
     db.prepare(
       "INSERT INTO app_settings (key, value) VALUES ('seeded_topik1_numbers_money_v1', '1') ON CONFLICT(key) DO UPDATE SET value = '1'"
+    ).run();
+  }
+
+  // Enrich dialogues (to >=2 per lesson) + Sơ cấp 2 grammar/vocab
+  const enrichFlag = db
+    .prepare("SELECT value FROM app_settings WHERE key = 'seeded_topik1_enrichment_v1'")
+    .get() as { value: string } | undefined;
+
+  if (!enrichFlag) {
+    const findTopic = db.prepare("SELECT id, level FROM topics WHERE title = ?");
+    const checkDlg = db.prepare("SELECT id FROM dialogues WHERE topic_id = ? AND title = ?");
+    const insertDlg = db.prepare(
+      "INSERT INTO dialogues (topic_id, title, context, is_ai_generated) VALUES (?, ?, ?, 0)"
+    );
+    const insertLine = db.prepare(
+      "INSERT INTO dialogue_lines (dialogue_id, order_index, speaker, korean_text, romanization, vietnamese_text) VALUES (?, ?, ?, ?, ?, ?)"
+    );
+
+    for (const [topicTitle, dlgs] of Object.entries(EXTRA_DIALOGUES_BY_TOPIC)) {
+      const topicRow = findTopic.get(topicTitle) as { id: number; level: string } | undefined;
+      if (!topicRow) continue;
+      for (const dlg of dlgs) {
+        if (checkDlg.get(topicRow.id, dlg.title)) continue;
+        const dlgId = Number(insertDlg.run(topicRow.id, dlg.title, dlg.context).lastInsertRowid);
+        dlg.lines.forEach((l, idx) => {
+          insertLine.run(dlgId, idx + 1, l.speaker, l.korean_text, l.romanization, l.vietnamese_text);
+        });
+      }
+    }
+
+    const checkGrammar = db.prepare("SELECT id FROM grammars WHERE topic_id = ? AND pattern = ?");
+    const insertGrammar = db.prepare(
+      "INSERT INTO grammars (topic_id, level, pattern, meaning_vi, explanation, example_kr, example_vi) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    );
+    for (const [topicTitle, grs] of Object.entries(EXTRA_GRAMMARS_BY_TOPIC)) {
+      const topicRow = findTopic.get(topicTitle) as { id: number; level: string } | undefined;
+      if (!topicRow) continue;
+      for (const g of grs) {
+        if (!checkGrammar.get(topicRow.id, g.pattern)) {
+          insertGrammar.run(
+            topicRow.id,
+            topicRow.level,
+            g.pattern,
+            g.meaning_vi,
+            g.explanation,
+            g.example_kr,
+            g.example_vi
+          );
+        }
+      }
+    }
+
+    const checkVocab = db.prepare("SELECT id FROM vocabularies WHERE topic_id = ? AND word_kr = ?");
+    const insertVocab = db.prepare(
+      "INSERT INTO vocabularies (topic_id, level, word_kr, meaning_vi, romanization, example_kr, example_vi, mastery_level) VALUES (?, ?, ?, ?, ?, ?, ?, 0)"
+    );
+    for (const [topicTitle, vocs] of Object.entries(EXTRA_VOCAB_BY_TOPIC)) {
+      const topicRow = findTopic.get(topicTitle) as { id: number; level: string } | undefined;
+      if (!topicRow) continue;
+      for (const v of vocs) {
+        if (!checkVocab.get(topicRow.id, v.word_kr)) {
+          insertVocab.run(
+            topicRow.id,
+            topicRow.level,
+            v.word_kr,
+            v.meaning_vi,
+            v.romanization,
+            v.example_kr,
+            v.example_vi
+          );
+        }
+      }
+    }
+
+    db.prepare(
+      "INSERT INTO app_settings (key, value) VALUES ('seeded_topik1_enrichment_v1', '1') ON CONFLICT(key) DO UPDATE SET value = '1'"
     ).run();
   }
 }
